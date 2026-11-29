@@ -105,6 +105,8 @@ func errFacades() []errFacade {
 			func(i image.Image) (*image.RGBA, error) { return GaussianBlur(i, 1.5) }},
 		{"Median", func(r *raster.Image) (*raster.Image, error) { return MedianRaster(r, 1) },
 			func(i image.Image) (*image.RGBA, error) { return Median(i, 1) }},
+		{"AdaptiveMedian", func(r *raster.Image) (*raster.Image, error) { return AdaptiveMedianRaster(r, 2) },
+			func(i image.Image) (*image.RGBA, error) { return AdaptiveMedian(i, 2) }},
 		{"UnsharpMask", func(r *raster.Image) (*raster.Image, error) { return UnsharpMaskRaster(r, 1.2, 0.8) },
 			func(i image.Image) (*image.RGBA, error) { return UnsharpMask(i, 1.2, 0.8) }},
 		{"Convolve", func(r *raster.Image) (*raster.Image, error) { return ConvolveRaster(r, sharpen) },
@@ -216,6 +218,7 @@ func TestErrRasterFacadesPropagateErrors(t *testing.T) {
 		{"BoxBlur", func() (*raster.Image, error) { return BoxBlurRaster(src, 0) }},
 		{"GaussianBlur", func() (*raster.Image, error) { return GaussianBlurRaster(src, 0) }},
 		{"Median", func() (*raster.Image, error) { return MedianRaster(src, 0) }},
+		{"AdaptiveMedian", func() (*raster.Image, error) { return AdaptiveMedianRaster(src, 0) }},
 		{"UnsharpMask", func() (*raster.Image, error) { return UnsharpMaskRaster(src, 0, 1) }},
 		{"Convolve", func() (*raster.Image, error) {
 			return ConvolveRaster(src, Kernel{Width: 2, Height: 2, Weights: make([]float64, 4)})

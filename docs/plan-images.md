@@ -109,6 +109,14 @@ shape that maps onto vector registers.
   selection, matches `scipy.ndimage.median_filter` `mode="nearest"` bit-for-bit)
   and `UnsharpMask`/`Sharpen` (`src + amount*(src − blur)`, matches
   `skimage.filters.unsharp_mask`'s formula exactly within rounding).
+- **Adaptive median (DONE)** — `AdaptiveMedian(maxRadius)`: the Gonzalez & Woods
+  two-level filter for salt-and-pepper patches dense enough to saturate a fixed
+  3×3 window. A square window grows 3×3 → (2·maxRadius+1)² while its median is
+  itself an impulse (level A); the centre is replaced only when it is an
+  impulse (level B), so non-impulse detail survives even after a growth. A
+  grown 256-bin histogram adds each border ring once (O(1) amortised per
+  sample) and clamp-to-edge keeps borders in range; a saturated cap window has
+  a deterministic fallback.
 - Bilateral filter; emboss.
 - Arbitrary-angle rotate, affine/warp; bicubic resize.
 - Colour adjustments: gamma, channel mixing, RGB↔Lab, histogram equalisation.

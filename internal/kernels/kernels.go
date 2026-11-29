@@ -761,15 +761,138 @@ func medianByte(buf []uint8, mid int) uint8 {
 	for _, v := range buf {
 		hist[v]++
 	}
+	return histMedian(&hist, mid)
+}
+
+// histMedian returns the byte value whose cumulative histogram count first
+// crosses mid (the middle index of an odd-length window: count = 2*mid+1). The
+// threshold is guaranteed to be crossed by some bin in [0,255], so the scan
+// always returns within range.
+func histMedian(hist *[256]int, mid int) uint8 {
 	acc := 0
 	v := 0
 	for ; acc <= mid; v++ {
 		acc += hist[v]
 	}
-	// The loop advances v one past the bin that crossed mid; back up to it. The
-	// window count (2*mid+1) guarantees the threshold is crossed at some bin in
-	// [0,255], so v is always in range here.
+	// The loop advances v one past the bin that crossed mid; back up to it.
 	return uint8(v - 1)
+}
+
+// AdaptiveMedian applies the adaptive median filter (Gonzalez & Woods,
+// "Digital Image Processing", adaptive median filter) to src, writing the
+// result into dst. For every pixel and each of R, G, B independently it grows a
+// square window from 3x3 (radius 1) through the odd sizes up to
+// (2*maxRadius+1)^2, using clamp-to-edge addressing, and applies two tests:
+//
+//	A: zmin < zmed < zmax — the current window's median is itself a non-impulse
+//	   value (not one of the two extrema of a salt-and-pepper pair).
+//	B: zmin < zxy  < zmax — the centre pixel zxy is a non-impulse value.
+//
+// While A fails the window is enlarged; once A passes (or the window reaches
+// maxRadius) the centre pixel is replaced by zmed only when B fails, i.e. only
+// when the centre is itself an impulse. A centre that is not an impulse is
+// therefore always kept, which preserves fine lines and detail that a fixed
+// large median would erase. If the window reaches maxRadius with A still
+// failing — a window saturated by impulses, where no trustworthy median exists
+// — the centre is kept when it is a non-impulse (B passes) and otherwise the
+// best available median zmed is used; either outcome is deterministic for a
+// given input. Work per pixel is bounded by the (2*maxRadius+1)^2 window, and
+// the growing histogram makes the amortised per-sample cost O(1) plus one
+// 256-bin median selection per visited size. Alpha is preserved. dst and src
+// are RGBA slices of width*height pixels and must be distinct; maxRadius >= 1.
+func AdaptiveMedian(dst, src []uint8, width, height, maxRadius int) {
+	forLines(height, width, func(lo, hi int) {
+		// ring holds, for the current growth step r, the newly added border ring
+		// of 8*r samples; it is the largest per-channel scratch the loop needs.
+		ring := make([]uint8, 8*maxRadius)
+		for y := lo; y < hi; y++ {
+			for x := 0; x < width; x++ {
+				di := (y*width + x) * 4
+				for c := 0; c < 3; c++ {
+					dst[di+c] = adaptiveMedianChannel(src, width, height, x, y, c, maxRadius, ring)
+				}
+				dst[di+3] = src[di+3]
+			}
+		}
+	})
+}
+
+// adaptiveMedianChannel runs the two-level adaptive-median decision for one
+// channel of the pixel at (x,y). The window histogram is grown in place: each
+// step adds only the border ring of the next odd square instead of rescanning
+// the whole window, so every source sample enters the histogram exactly once.
+// ring is scratch space of length 8*maxRadius reused across pixels.
+func adaptiveMedianChannel(src []uint8, width, height, x, y, c, maxRadius int, ring []uint8) uint8 {
+	center := src[(y*width+x)*4+c]
+	var hist [256]int
+	// Seed the 3x3 window (radius 1).
+	zmin, zmax := uint8(255), uint8(0)
+	add := func(v uint8) {
+		hist[v]++
+		if v < zmin {
+			zmin = v
+		}
+		if v > zmax {
+			zmax = v
+		}
+	}
+	for dy := -1; dy <= 1; dy++ {
+		sy := clampIndex(y+dy, height)
+		row := sy * width
+		for dx := -1; dx <= 1; dx++ {
+			sx := clampIndex(x+dx, width)
+			add(src[(row+sx)*4+c])
+		}
+	}
+	radius := 1
+	for {
+		count := (2*radius + 1) * (2*radius + 1)
+		zmed := histMedian(&hist, count/2)
+		if zmin < zmed && zmed < zmax {
+			// Level A: zmed is a valid non-impulse value.
+			if zmin < center && center < zmax {
+				return center // Level B: the centre is not an impulse; keep it.
+			}
+			return zmed // centre is an impulse; replace with the valid median.
+		}
+		if radius == maxRadius {
+			// No window up to the cap produced a non-impulse median (a window
+			// saturated by impulses). Keep a non-impulse centre; otherwise fall
+			// back to the best available median rather than echoing the pulse.
+			if zmin < center && center < zmax {
+				return center
+			}
+			return zmed
+		}
+		// Grow to the next odd square: add only its new border ring.
+		radius++
+		n := 0
+		yy := y + radius
+		sy := clampIndex(yy, height)
+		row := sy * width
+		for dx := -radius; dx <= radius; dx++ {
+			ring[n] = src[(row+clampIndex(x+dx, width))*4+c]
+			n++
+		}
+		yy = y - radius
+		sy = clampIndex(yy, height)
+		row = sy * width
+		for dx := -radius; dx <= radius; dx++ {
+			ring[n] = src[(row+clampIndex(x+dx, width))*4+c]
+			n++
+		}
+		for dy := -radius + 1; dy <= radius-1; dy++ {
+			sy := clampIndex(y+dy, height)
+			row := sy * width
+			ring[n] = src[(row+clampIndex(x+radius, width))*4+c]
+			n++
+			ring[n] = src[(row+clampIndex(x-radius, width))*4+c]
+			n++
+		}
+		for i := 0; i < n; i++ {
+			add(ring[i])
+		}
+	}
 }
 
 // UnsharpMask sharpens src by adding back a scaled high-pass detail layer:

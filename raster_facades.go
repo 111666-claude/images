@@ -163,6 +163,16 @@ func MedianRaster(src *raster.Image, radius int) (*raster.Image, error) {
 	return AsRaster(out), nil
 }
 
+// AdaptiveMedianRaster is the raster-typed façade for AdaptiveMedian; it
+// propagates AdaptiveMedian's error for a non-positive maxRadius.
+func AdaptiveMedianRaster(src *raster.Image, maxRadius int) (*raster.Image, error) {
+	out, err := AdaptiveMedian(AsRGBA(src), maxRadius)
+	if err != nil {
+		return nil, err
+	}
+	return AsRaster(out), nil
+}
+
 // UnsharpMaskRaster is the raster-typed façade for UnsharpMask; it propagates
 // UnsharpMask's error for a non-positive radius.
 func UnsharpMaskRaster(src *raster.Image, radius, amount float64) (*raster.Image, error) {

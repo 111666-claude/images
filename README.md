@@ -106,6 +106,7 @@ Filters:
 - `images.GaussianBlur(img, sigma)` — separable Gaussian
 - `images.BoxBlur(img, radius)` — separable running-sum mean (matches `scipy.ndimage.uniform_filter`)
 - `images.Median(img, radius)` — square median (matches `scipy.ndimage.median_filter`, `mode="nearest"`)
+- `images.AdaptiveMedian(img, maxRadius)` — adaptive median for salt-and-pepper noise: grows the window from 3×3 only where the median is itself an impulse, and replaces just impulse centres (Gonzalez & Woods)
 - `images.UnsharpMask(img, radius, amount)` — sharpen via `src + amount*(src − blur)` (matches `skimage.filters.unsharp_mask`)
 - `images.Sharpen(img)` — `UnsharpMask(img, 1.0, 1.0)`
 

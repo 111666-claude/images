@@ -25,6 +25,37 @@ func Median(img image.Image, radius int) (*image.RGBA, error) {
 	return dst, nil
 }
 
+// AdaptiveMedian returns img denoised with the adaptive median filter, the
+// salt-and-pepper remedy that grows its window only where the noise density
+// demands it. For each pixel (and each of R, G, B independently; alpha is
+// preserved) the filter starts with a 3x3 window and, while the window median
+// is itself an impulse value (equal to the local min or max), enlarges the
+// square through the odd sizes up to (2*maxRadius+1) by (2*maxRadius+1). The
+// centre pixel is replaced by that median only when the centre is itself an
+// impulse; a centre that is a normal, non-extreme value is kept untouched even
+// if the window had to grow, so fine lines and detail survive. Edges use
+// clamp-to-edge addressing.
+//
+// This is the adaptive median algorithm of Gonzalez & Woods, "Digital Image
+// Processing". A fixed 3x3 median leaves a patch whose whole local window is
+// occupied by noise unchanged, while applying a large fixed window everywhere
+// blurs thin structures; the adaptive scheme uses the smallest window that
+// yields a trustworthy median at each pixel. If every window up to the cap is
+// saturated by impulses, a non-impulse centre is kept and otherwise the
+// largest-window median is used, deterministically. The work per pixel is
+// bounded by the (2*maxRadius+1)^2 window. An empty image yields an empty
+// result. It returns an error if maxRadius is not positive.
+func AdaptiveMedian(img image.Image, maxRadius int) (*image.RGBA, error) {
+	if maxRadius <= 0 {
+		return nil, fmt.Errorf("images: adaptive median: maxRadius must be positive, got %d", maxRadius)
+	}
+	src := ToRGBA(img)
+	b := src.Bounds()
+	dst := newLike(src)
+	kernels.AdaptiveMedian(dst.Pix, src.Pix, b.Dx(), b.Dy(), maxRadius)
+	return dst, nil
+}
+
 // UnsharpMask returns a sharpened copy of img using the unsharp-masking
 // technique: dst = clamp(src + amount*(src - blurred)), where blurred is the
 // Gaussian blur of img with standard deviation radius. The R, G and B channels
