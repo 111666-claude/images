@@ -68,6 +68,11 @@ func HSVToRGBRaster(src *raster.Image) *raster.Image {
 	return AsRaster(HSVToRGB(AsRGBA(src)))
 }
 
+// MatchHistogramRaster is the raster-typed façade for MatchHistogram.
+func MatchHistogramRaster(src, ref *raster.Image) *raster.Image {
+	return AsRaster(MatchHistogram(AsRGBA(src), AsRGBA(ref)))
+}
+
 // SobelRaster is the raster-typed façade for Sobel.
 func SobelRaster(src *raster.Image) *raster.Image {
 	return AsRaster(Sobel(AsRGBA(src)))

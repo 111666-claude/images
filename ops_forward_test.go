@@ -149,6 +149,8 @@ func TestForwardersAreIdentity(t *testing.T) {
 	check("InvertRaster", []any{InvertRaster(ops.AsRaster(fwdImage()))}, []any{ops.InvertRaster(ops.AsRaster(fwdImage()))})
 	check("Laplacian", []any{Laplacian(fwdImage())}, []any{ops.Laplacian(fwdImage())})
 	check("LaplacianRaster", []any{LaplacianRaster(ops.AsRaster(fwdImage()))}, []any{ops.LaplacianRaster(ops.AsRaster(fwdImage()))})
+	check("MatchHistogram", []any{MatchHistogram(fwdImage(), fwdImage())}, []any{ops.MatchHistogram(fwdImage(), fwdImage())})
+	check("MatchHistogramRaster", []any{MatchHistogramRaster(ops.AsRaster(fwdImage()), ops.AsRaster(fwdImage()))}, []any{ops.MatchHistogramRaster(ops.AsRaster(fwdImage()), ops.AsRaster(fwdImage()))})
 	{
 		a0, a1 := Median(fwdImage(), 1)
 		b0, b1 := ops.Median(fwdImage(), 1)

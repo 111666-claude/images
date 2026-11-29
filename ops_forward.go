@@ -235,6 +235,16 @@ func LaplacianRaster(src *raster.Image) *raster.Image {
 	return ops.LaplacianRaster(src)
 }
 
+// MatchHistogram forwards to [ops.MatchHistogram], the codec-free implementation.
+func MatchHistogram(src, ref image.Image) *image.RGBA {
+	return ops.MatchHistogram(src, ref)
+}
+
+// MatchHistogramRaster forwards to [ops.MatchHistogramRaster], the codec-free implementation.
+func MatchHistogramRaster(src, ref *raster.Image) *raster.Image {
+	return ops.MatchHistogramRaster(src, ref)
+}
+
 // Median forwards to [ops.Median], the codec-free implementation.
 func Median(img image.Image, radius int) (*image.RGBA, error) {
 	return ops.Median(img, radius)

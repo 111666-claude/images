@@ -113,6 +113,7 @@ Point & colour:
 - `images.RGBToHSV(img)` / `images.HSVToRGB(img)` — byte-encoded, round-trip-stable
 - `images.OtsuThreshold(img)` — Otsu level (matches `skimage.filters.threshold_otsu`)
 - `images.Threshold(img, t)` / `images.Otsu(img)` — binarise on luminance
+- `images.MatchHistogram(src, ref)` — reference-driven luminance CDF matching: remaps src's Rec. 601 luminance distribution onto ref's while keeping hue and alpha; transparent pixels are excluded from the statistics and passed through
 
 Filters:
 

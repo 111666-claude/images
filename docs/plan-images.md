@@ -94,7 +94,12 @@ shape that maps onto vector registers.
   `Crop`. Exact pixel rearrangements, no interpolation.
 - **Colour & threshold (DONE)** — `RGBToHSV`/`HSVToRGB` (byte-encoded,
   round-trip stable), `OtsuThreshold` (matches `skimage.filters.threshold_otsu`)
-  and `Threshold`/`Otsu`.
+  and `Threshold`/`Otsu`. `MatchHistogram(src, ref)` remaps src's Rec. 601
+  luminance CDF onto ref's (Gonzalez-Woods inverse-CDF table, integer
+  cross-multiplied so ties resolve to the smallest reference level), scaling
+  RGB about black to preserve hue and keeping alpha; transparent pixels are
+  excluded from both histograms and copied through, and an image with no
+  visible pixels falls back to the identity mapping.
 - **Edge operators (DONE)** — `Prewitt`, `Scharr` and `SobelMag` (normalised
   separable gradient magnitude, `sqrt((gx²+gy²)/2)` on luminance in [0,1]) and
   `Laplacian` (discrete `[0,-1,0;-1,4,-1;0,-1,0]`). Match

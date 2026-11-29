@@ -160,6 +160,32 @@ func TestErrRasterFacadesMatchRGBA(t *testing.T) {
 	}
 }
 
+// TestMatchHistogramRasterMatchesRGBA covers the two-argument façade: over
+// each geometry and the colour-under-transparency source, the raster path must
+// equal the image.RGBA path pixel for pixel, keep the source dimensions, and
+// leave both inputs untouched.
+func TestMatchHistogramRasterMatchesRGBA(t *testing.T) {
+	for _, g := range facadeGeoms {
+		src := patternRaster(g.w, g.h)
+		ref := patternRaster(g.h, g.w) // deliberately different dimensions
+		srcBefore := append([]uint8(nil), src.Pix...)
+		refBefore := append([]uint8(nil), ref.Pix...)
+
+		want := MatchHistogram(rgbaFrom(src), rgbaFrom(ref))
+		got := MatchHistogramRaster(src, ref)
+
+		if got.W != g.w || got.H != g.h {
+			t.Fatalf("MatchHistogram %dx%d: got %dx%d, want source geometry", g.w, g.h, got.W, got.H)
+		}
+		if !bytes.Equal(got.Pix, want.Pix) {
+			t.Fatalf("MatchHistogram %dx%d: raster path diverged from image.RGBA path", g.w, g.h)
+		}
+		if !bytes.Equal(src.Pix, srcBefore) || !bytes.Equal(ref.Pix, refBefore) {
+			t.Fatalf("MatchHistogram %dx%d: façade mutated an input", g.w, g.h)
+		}
+	}
+}
+
 // TestCropRasterMatchesCrop covers CropRaster's success path, whose rectangle is
 // geometry-dependent and so does not fit the table above: a non-origin sub-rect
 // must yield the same pixels and dimensions as Crop on the reference.
