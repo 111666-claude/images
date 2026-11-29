@@ -119,6 +119,11 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
+- **Hough circle detection (DONE)** — `HoughCircles(edges, minR, maxR,
+  minVotes)`: radius-limited Hough transform over a binary (e.g. Canny) edge
+  map, with 5x5 principal-axis gradient-direction voting, plateau-aware
+  accumulator NMS, cross-radius merging and direct support rescoring, mirroring
+  the geometry of `skimage.transform.hough_circle`/`hough_circle_peaks`.
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 

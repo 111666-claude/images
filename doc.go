@@ -40,7 +40,10 @@
 // Phase 2 adds grayscale morphology over a square structuring element: Erode
 // and Dilate (per-channel local min/max, matching scipy.ndimage.grey_erosion
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
-// these reduce to ordinary binary morphology.
+// these reduce to ordinary binary morphology. It also adds HoughCircles, a
+// radius-limited Hough circle transform over a binary edge map (such as Canny's
+// output), with gradient-direction voting, non-maximum suppression and
+// cross-radius duplicate merging.
 //
 // docs/perf.md reports honest go-images-vs-scikit-image/SciPy benchmarks and
 // correctness checks for the hot operations.

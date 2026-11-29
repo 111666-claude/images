@@ -81,6 +81,7 @@ Edges:
 - `images.Prewitt(img)` / `images.Scharr(img)` / `images.SobelMag(img)` — normalised gradient magnitude (match `skimage.filters.{prewitt,scharr,sobel}`)
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
+- `images.HoughCircles(edges, minR, maxR, minVotes)` — radius-limited Hough circle transform with gradient-direction guidance; returns centres, radii and support counts ranked by score, merging duplicate radii and rejecting ghost circles
 
 Morphology (grayscale square element, also binary on 0/255 images):
 
