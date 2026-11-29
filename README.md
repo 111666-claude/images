@@ -83,6 +83,17 @@ Morphology (grayscale square element, also binary on 0/255 images):
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max
 - `images.Open(img, r)` / `images.Close(img, r)` — erode→dilate / dilate→erode
 
+Stereo (rectified left/right pair, e.g. a dual-lens capture):
+
+- `images.StereoDisparity(left, right, images.DisparityOptions{MaxDisparity: 64, Window: 9})`
+  — per-pixel horizontal disparity by box-filtered sum-of-absolute-differences
+  block matching, with a left-right consistency check that marks occluded
+  pixels invalid. Resolves depth locally, so a near object keeps its parallax
+  against the background. `images.Disparity(left, right, max, window)` is the
+  shorthand form.
+- `images.DisparityImage(m, maxDisparity)` — render a `DisparityMap` as a grey
+  image (near = bright, invalid = transparent) for inspection.
+
 Geometry:
 
 - `images.Resize(img, w, h, mode)` — `images.NearestNeighbor`, `images.Bilinear` or `images.Area`

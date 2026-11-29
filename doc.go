@@ -38,6 +38,14 @@
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
 // these reduce to ordinary binary morphology.
 //
+// StereoDisparity (with the Disparity shorthand and DisparityImage for
+// rendering) estimates a per-pixel horizontal disparity map from a rectified
+// left/right pair by local block matching, so a near object keeps its parallax
+// against the background that a single global registration would average away.
+// The search is a box-filtered sum of absolute differences over a square
+// window, checked left-to-right against right-to-left so occluded pixels are
+// reported invalid rather than given a fabricated depth.
+//
 // docs/perf.md reports honest go-images-vs-scikit-image/SciPy benchmarks and
 // correctness checks for the hot operations.
 package images
