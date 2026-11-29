@@ -189,6 +189,28 @@ Geometry:
 - `images.Rotate(img, angleDegrees, resize)` — arbitrary-angle rotation about the
   centre, bilinear, matching `skimage.transform.rotate` (byte-for-byte;
   `resize=true` grows the canvas to fit, sized exactly as scikit-image does)
+- `images.TranslationOffset(ref, moving, maxShift, opt)` — the bounded integer
+  translation that brings two same-size frames into register, measured by the
+  **zero-mean normalised cross-correlation** (Pearson's r) of the pixels that
+  overlap under each candidate shift, on Rec. 601 luminance. The search is
+  `±maxShift` on both axes (and never past the largest shift that still
+  overlaps), so its cost is `(2·maxShift+1)²` candidates and no caller can
+  request an unbounded one. Because the score subtracts the overlap mean and
+  normalises by its standard deviation, an overall brightness change between
+  the frames — an offset or a positive gain — cannot change the displacement.
+  The sign is the displacement *of the moving frame's content*: a frame made by
+  shifting the reference right 2 and down 1 measures `(-2, -1)`. `MinOverlap`
+  (0.25 by default) skips shifts that leave too little overlap to score, and
+  `ExcludeTransparent` drops pixel pairs where either side has alpha 0 (the
+  margin an earlier `Warp` left empty). Equal scores resolve deterministically,
+  nearest the origin first. Non-zero `Bounds` are supported (the displacement is
+  in pixels, independent of the origin), and neither input is modified. Errors:
+  `ErrAlignEmpty`, `ErrAlignIncompatible`, `ErrAlignOverlap`, `ErrAlignConstant`,
+  `ErrAlignOptions`.
+- `images.AlignTranslation(ref, moving, maxShift, opt)` — the same measurement,
+  returning `(aligned, offset, error)` where `aligned` is `moving` shifted by
+  the offset through `Warp` with nearest-neighbour sampling (whole pixels, no
+  resampling); the border the moving frame never covered is transparent.
 - `images.SkewAngle(img, images.SkewOptions{})` — how far a scanned page is
   tilted, in degrees, in `Rotate`'s own convention: a page produced by
   `Rotate(img, a, …)` measures `a`. Baird's method (*The skew angle of printed

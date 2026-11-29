@@ -119,9 +119,9 @@ func Warp(img image.Image, inv Affine, outW, outH int, interp Interp, mode Borde
 			sx, sy := inv.Apply(float64(ox), float64(oy))
 			di := dst.PixOffset(ox, oy)
 			if interp == InterpNearest {
-				sampleNearest(dst.Pix[di:di+4], src.Pix, sw, sh, sx, sy, mode, cval)
+				sampleNearest(dst.Pix[di:di+4], src.Pix, src.Stride, b.Min.X, b.Min.Y, sw, sh, sx, sy, mode, cval)
 			} else {
-				sampleBilinear(dst.Pix[di:di+4], src.Pix, sw, sh, sx, sy, mode, cval)
+				sampleBilinear(dst.Pix[di:di+4], src.Pix, src.Stride, b.Min.X, b.Min.Y, sw, sh, sx, sy, mode, cval)
 			}
 		}
 	}
@@ -177,11 +177,11 @@ func Rotate(img image.Image, angle float64, resize bool) *image.RGBA {
 // sampleNearest writes the nearest-pixel sample at (sx, sy) into out (4 bytes).
 // The coordinate is rounded half away from zero, matching scikit-image's order-0
 // interpolation (its Cython path uses the C library round).
-func sampleNearest(out []uint8, pix []uint8, w, h int, sx, sy float64, mode BorderMode, cval float64) {
+func sampleNearest(out []uint8, pix []uint8, stride, col0, row0, w, h int, sx, sy float64, mode BorderMode, cval float64) {
 	cx := int(math.Round(sx))
 	cy := int(math.Round(sy))
 	for ch := 0; ch < 4; ch++ {
-		out[ch] = byteClamp(pixelAt(pix, w, h, cx, cy, ch, mode, cval))
+		out[ch] = byteClamp(pixelAt(pix, stride, col0, row0, w, h, cx, cy, ch, mode, cval))
 	}
 }
 
@@ -191,16 +191,16 @@ func sampleNearest(out []uint8, pix []uint8, w, h int, sx, sy float64, mode Bord
 // its float pipeline (img_as_float, then img_as_ubyte on the way out); doing the
 // arithmetic in the same space makes the quantised bytes match it exactly rather
 // than differing in the last level from a different rounding position.
-func sampleBilinear(out []uint8, pix []uint8, w, h int, sx, sy float64, mode BorderMode, cval float64) {
+func sampleBilinear(out []uint8, pix []uint8, stride, col0, row0, w, h int, sx, sy float64, mode BorderMode, cval float64) {
 	x0 := int(math.Floor(sx))
 	y0 := int(math.Floor(sy))
 	dx := sx - float64(x0)
 	dy := sy - float64(y0)
 	for ch := 0; ch < 4; ch++ {
-		p00 := pixelAt(pix, w, h, x0, y0, ch, mode, cval) / 255
-		p01 := pixelAt(pix, w, h, x0+1, y0, ch, mode, cval) / 255
-		p10 := pixelAt(pix, w, h, x0, y0+1, ch, mode, cval) / 255
-		p11 := pixelAt(pix, w, h, x0+1, y0+1, ch, mode, cval) / 255
+		p00 := pixelAt(pix, stride, col0, row0, w, h, x0, y0, ch, mode, cval) / 255
+		p01 := pixelAt(pix, stride, col0, row0, w, h, x0+1, y0, ch, mode, cval) / 255
+		p10 := pixelAt(pix, stride, col0, row0, w, h, x0, y0+1, ch, mode, cval) / 255
+		p11 := pixelAt(pix, stride, col0, row0, w, h, x0+1, y0+1, ch, mode, cval) / 255
 		top := p00*(1-dx) + p01*dx
 		bot := p10*(1-dx) + p11*dx
 		out[ch] = unitByteClamp(top*(1-dy) + bot*dy)
@@ -224,7 +224,7 @@ func unitByteClamp(v float64) uint8 {
 // border rule: for BorderConstant an out-of-bounds coordinate yields cval for
 // the colour channels and 0 for alpha (channel 3); for BorderEdge the
 // coordinate is clamped into range.
-func pixelAt(pix []uint8, w, h, x, y, ch int, mode BorderMode, cval float64) float64 {
+func pixelAt(pix []uint8, stride, col0, row0, w, h, x, y, ch int, mode BorderMode, cval float64) float64 {
 	if x < 0 || x >= w || y < 0 || y >= h {
 		if mode == BorderConstant {
 			if ch == 3 {
@@ -236,7 +236,7 @@ func pixelAt(pix []uint8, w, h, x, y, ch int, mode BorderMode, cval float64) flo
 		x = clampInt(x, 0, w-1)
 		y = clampInt(y, 0, h-1)
 	}
-	return float64(pix[(y*w+x)*4+ch])
+	return float64(pix[(y+row0)*stride+(x+col0)*4+ch])
 }
 
 // clampInt clamps v to the inclusive range [lo, hi].

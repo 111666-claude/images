@@ -237,6 +237,40 @@ func TestRotateZeroIsIdentity(t *testing.T) {
 	}
 }
 
+// TestWarpSubImage is the direct check of the addressing rule: an *image.RGBA
+// anchored at the origin can still be a sub-image of a wider one, and then its
+// Stride is not 4*w. ToRGBA hands such an image back untouched, so Warp must
+// walk it with PixOffset and the image's own Min — an identity warp has to
+// reproduce the view's pixels, not those at the same index of the parent. A
+// non-zero Min exercises the other half of the rule.
+func TestWarpSubImage(t *testing.T) {
+	parent := image.NewRGBA(image.Rect(0, 0, 20, 9))
+	for y := 0; y < 9; y++ {
+		for x := 0; x < 20; x++ {
+			parent.SetRGBA(x, y, color.RGBA{uint8(x * 10), uint8(y * 20), uint8(x + y), 255})
+		}
+	}
+	for _, r := range []image.Rectangle{
+		image.Rect(0, 0, 12, 9), // origin-anchored, padded stride
+		image.Rect(3, 2, 15, 9), // non-zero Min, padded stride
+	} {
+		sub := parent.SubImage(r).(*image.RGBA)
+		if sub.Stride == 4*sub.Bounds().Dx() && r.Min.X == 0 {
+			t.Fatalf("%v: the sub-image is not padded; the stride path would go untested", r)
+		}
+		for _, interp := range []Interp{InterpNearest, InterpBilinear} {
+			got := Warp(sub, Identity(), sub.Bounds().Dx(), sub.Bounds().Dy(), interp, BorderConstant, 0)
+			for y := 0; y < sub.Bounds().Dy(); y++ {
+				for x := 0; x < sub.Bounds().Dx(); x++ {
+					if g, want := got.RGBAAt(x, y), sub.RGBAAt(r.Min.X+x, r.Min.Y+y); g != want {
+						t.Fatalf("%v interp=%d: warp(%d,%d) = %v, want %v", r, interp, x, y, g, want)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestWarpNonRGBAOrigin(t *testing.T) {
 	// A non-*image.RGBA source is accepted via ToRGBA.
 	src := image.NewNRGBA(image.Rect(0, 0, 2, 2))

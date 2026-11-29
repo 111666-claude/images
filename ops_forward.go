@@ -14,6 +14,9 @@ import (
 // Affine is [ops.Affine].
 type Affine = ops.Affine
 
+// AlignOptions is [ops.AlignOptions].
+type AlignOptions = ops.AlignOptions
+
 // BorderMode is [ops.BorderMode].
 type BorderMode = ops.BorderMode
 
@@ -34,25 +37,31 @@ type SkewOptions = ops.SkewOptions
 
 // The constants of [ops], under their names here.
 const (
-	AdjacentDifference = ops.AdjacentDifference
-	Area               = ops.Area
-	Bicubic            = ops.Bicubic
-	Bilinear           = ops.Bilinear
-	BorderConstant     = ops.BorderConstant
-	BorderEdge         = ops.BorderEdge
-	InterpBilinear     = ops.InterpBilinear
-	InterpNearest      = ops.InterpNearest
-	Lanczos            = ops.Lanczos
-	NearestNeighbor    = ops.NearestNeighbor
-	Variance           = ops.Variance
+	AdjacentDifference     = ops.AdjacentDifference
+	Area                   = ops.Area
+	Bicubic                = ops.Bicubic
+	Bilinear               = ops.Bilinear
+	BorderConstant         = ops.BorderConstant
+	BorderEdge             = ops.BorderEdge
+	DefaultAlignMinOverlap = ops.DefaultAlignMinOverlap
+	InterpBilinear         = ops.InterpBilinear
+	InterpNearest          = ops.InterpNearest
+	Lanczos                = ops.Lanczos
+	NearestNeighbor        = ops.NearestNeighbor
+	Variance               = ops.Variance
 )
 
 // The errors of [ops], under their names here.
 var (
-	ErrSkewAtLimit = ops.ErrSkewAtLimit
-	ErrSkewBlank   = ops.ErrSkewBlank
-	ErrSkewEmpty   = ops.ErrSkewEmpty
-	ErrSkewOptions = ops.ErrSkewOptions
+	ErrAlignConstant     = ops.ErrAlignConstant
+	ErrAlignEmpty        = ops.ErrAlignEmpty
+	ErrAlignIncompatible = ops.ErrAlignIncompatible
+	ErrAlignOptions      = ops.ErrAlignOptions
+	ErrAlignOverlap      = ops.ErrAlignOverlap
+	ErrSkewAtLimit       = ops.ErrSkewAtLimit
+	ErrSkewBlank         = ops.ErrSkewBlank
+	ErrSkewEmpty         = ops.ErrSkewEmpty
+	ErrSkewOptions       = ops.ErrSkewOptions
 )
 
 // AdjustBrightness forwards to [ops.AdjustBrightness], the codec-free implementation.
@@ -73,6 +82,11 @@ func AdjustContrast(img image.Image, factor float64) *image.RGBA {
 // AdjustContrastRaster forwards to [ops.AdjustContrastRaster], the codec-free implementation.
 func AdjustContrastRaster(src *raster.Image, factor float64) *raster.Image {
 	return ops.AdjustContrastRaster(src, factor)
+}
+
+// AlignTranslation forwards to [ops.AlignTranslation], the codec-free implementation.
+func AlignTranslation(ref, moving image.Image, maxShift int, opt AlignOptions) (*image.RGBA, image.Point, error) {
+	return ops.AlignTranslation(ref, moving, maxShift, opt)
 }
 
 // AsRGBA forwards to [ops.AsRGBA], the codec-free implementation.
@@ -428,6 +442,11 @@ func ToRGBA(img image.Image) *image.RGBA {
 // Translation forwards to [ops.Translation], the codec-free implementation.
 func Translation(tx, ty float64) Affine {
 	return ops.Translation(tx, ty)
+}
+
+// TranslationOffset forwards to [ops.TranslationOffset], the codec-free implementation.
+func TranslationOffset(ref, moving image.Image, maxShift int, opt AlignOptions) (image.Point, error) {
+	return ops.TranslationOffset(ref, moving, maxShift, opt)
 }
 
 // Transpose forwards to [ops.Transpose], the codec-free implementation.

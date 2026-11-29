@@ -47,6 +47,16 @@ func TestForwardersAreIdentity(t *testing.T) {
 	}
 	check("AdjustBrightness", []any{AdjustBrightness(fwdImage(), 1)}, []any{ops.AdjustBrightness(fwdImage(), 1)})
 	check("AdjustBrightnessRaster", []any{AdjustBrightnessRaster(ops.AsRaster(fwdImage()), 1)}, []any{ops.AdjustBrightnessRaster(ops.AsRaster(fwdImage()), 1)})
+	{
+		a0, a1, a2 := AlignTranslation(fwdImage(), fwdImage(), 1, AlignOptions{})
+		b0, b1, b2 := ops.AlignTranslation(fwdImage(), fwdImage(), 1, AlignOptions{})
+		check("AlignTranslation", []any{a0, a1, a2}, []any{b0, b1, b2})
+	}
+	{
+		a0, a1 := TranslationOffset(fwdImage(), fwdImage(), 1, AlignOptions{})
+		b0, b1 := ops.TranslationOffset(fwdImage(), fwdImage(), 1, AlignOptions{})
+		check("TranslationOffset", []any{a0, a1}, []any{b0, b1})
+	}
 	check("AdjustContrast", []any{AdjustContrast(fwdImage(), 1)}, []any{ops.AdjustContrast(fwdImage(), 1)})
 	check("AdjustContrastRaster", []any{AdjustContrastRaster(ops.AsRaster(fwdImage()), 1)}, []any{ops.AdjustContrastRaster(ops.AsRaster(fwdImage()), 1)})
 	check("AsRGBA", []any{AsRGBA(ops.AsRaster(fwdImage()))}, []any{ops.AsRGBA(ops.AsRaster(fwdImage()))})
