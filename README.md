@@ -82,6 +82,18 @@ Edges:
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
 
+Sparse motion (between two frames):
+
+- `images.OpticalFlow(prev, next, points, radius, maxDisplacement)` — Lucas–Kanade
+  sub-pixel displacement and confidence per tracked point, returned as
+  `[]images.FlowVector{DX, DY, Confidence, Valid}`. The query for "how many
+  pixels did this small texture move?" where differencing two frames only yields
+  its two edges. `maxDisplacement` 0 is unbounded; exceeding it yields an invalid
+  vector rather than a clamped one. Low-texture, out-of-window, non-origin-bounds
+  and transparent windows return an invalid vector (zero motion, zero
+  confidence) instead of a fabricated one. `OpticalFlowRaster` is the
+  raster-typed façade.
+
 Morphology (grayscale square element, also binary on 0/255 images):
 
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max

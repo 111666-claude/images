@@ -42,6 +42,13 @@
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
 // these reduce to ordinary binary morphology.
 //
+// Sparse motion analysis is provided by OpticalFlow: Lucas–Kanade sub-pixel
+// displacement and confidence for each queried point between two frames, the
+// "how far did this texture move?" primitive that a frame difference cannot
+// supply. Windows without usable evidence — flat, transparent, out of frame, or
+// ambiguous non-origin bounds — are reported invalid rather than given a
+// fabricated direction.
+//
 // docs/perf.md reports honest go-images-vs-scikit-image/SciPy benchmarks and
 // correctness checks for the hot operations.
 package images

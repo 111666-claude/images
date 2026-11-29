@@ -119,6 +119,12 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
+- **Sparse optical flow (DONE)** — `OpticalFlow(prev, next, points, radius,
+  maxDisplacement)`: Lucas–Kanade on the local luminance gradient, sub-pixel,
+  per-point displacement and confidence. Low-texture, out-of-bounds, non-origin
+  and transparent windows return an invalid vector instead of a guess. The
+  sparse-local query an editor uses to answer "how far did this texture move?"
+  between two frames, where a frame difference only shows the two edges.
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 

@@ -243,3 +243,11 @@ func CropRaster(src *raster.Image, r image.Rectangle) (*raster.Image, error) {
 	}
 	return AsRaster(out), nil
 }
+
+// OpticalFlowRaster is the raster-typed façade for OpticalFlow: it tracks
+// points between two go-gfx raster.Image frames and returns the same flow
+// vectors OpticalFlow returns for the identical pixel bytes. Both frames are
+// only read.
+func OpticalFlowRaster(prev, next *raster.Image, points []image.Point, radius int, maxDisplacement float64) ([]FlowVector, error) {
+	return OpticalFlow(AsRGBA(prev), AsRGBA(next), points, radius, maxDisplacement)
+}
