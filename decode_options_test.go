@@ -135,10 +135,10 @@ func TestDecodePartialWithCeiling(t *testing.T) {
 	if !errors.Is(err, codec.ErrTooLarge) {
 		t.Fatalf("one over: err = %v", err)
 	}
-	if _, _, err := DecodePartialWith(boomReader{},DecodeOptions{}); err == nil {
+	if _, _, err := DecodePartialWith(boomReader{}, DecodeOptions{}); err == nil {
 		t.Fatal("read error not reported")
 	}
-	if _, err := DecodeWith(boomReader{},DecodeOptions{}); err == nil {
+	if _, err := DecodeWith(boomReader{}, DecodeOptions{}); err == nil {
 		t.Fatal("read error not reported")
 	}
 }

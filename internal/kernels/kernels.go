@@ -1272,7 +1272,11 @@ func Histogram(src []uint8) [256]int {
 // value are foreground. For a degenerate single-valued image it returns that
 // value.
 func OtsuThreshold(src []uint8) uint8 {
-	h := Histogram(src)
+	return OtsuFromHistogram(Histogram(src))
+}
+
+// OtsuFromHistogram is Otsu's method on a 256-bin histogram.
+func OtsuFromHistogram(h [256]int) uint8 {
 	total := 0
 	var sum float64
 	for i, c := range h {

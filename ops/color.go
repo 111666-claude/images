@@ -15,6 +15,24 @@ func OtsuThreshold(img image.Image) uint8 {
 	return kernels.OtsuThreshold(ToRGBA(img).Pix)
 }
 
+// OtsuThresholdGray is [OtsuThreshold] for a grey image, read in place: it
+// allocates nothing, where OtsuThreshold converts img to RGBA first (four bytes
+// per pixel). The result equals OtsuThreshold(g). A nil or empty image gives 0.
+func OtsuThresholdGray(g *image.Gray) uint8 {
+	var h [256]int
+	if g == nil {
+		return 0
+	}
+	w := g.Rect.Dx()
+	for y := g.Rect.Min.Y; y < g.Rect.Max.Y; y++ {
+		o := g.PixOffset(g.Rect.Min.X, y)
+		for _, v := range g.Pix[o : o+w] {
+			h[v]++
+		}
+	}
+	return kernels.OtsuFromHistogram(h)
+}
+
 // Threshold returns a binary image: every pixel of img whose Rec. 601 luminance
 // is strictly greater than t becomes white, every other pixel black. Alpha is
 // preserved. Combine with OtsuThreshold for an automatically chosen level.

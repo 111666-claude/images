@@ -11,6 +11,18 @@ import (
 	"github.com/go-images/images/ops"
 )
 
+// fwdGray is a two-level grey image, so that the level is not the default 0.
+func fwdGray() *image.Gray {
+	g := image.NewGray(image.Rect(0, 0, 4, 4))
+	for i := range g.Pix {
+		g.Pix[i] = 20
+		if i%3 == 0 {
+			g.Pix[i] = 220
+		}
+	}
+	return g
+}
+
 func fwdImage() *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, 4, 4))
 	for i := range img.Pix {
@@ -179,6 +191,7 @@ func TestForwardersAreIdentity(t *testing.T) {
 	check("Otsu", []any{Otsu(fwdImage())}, []any{ops.Otsu(fwdImage())})
 	check("OtsuRaster", []any{OtsuRaster(ops.AsRaster(fwdImage()))}, []any{ops.OtsuRaster(ops.AsRaster(fwdImage()))})
 	check("OtsuThreshold", []any{OtsuThreshold(fwdImage())}, []any{ops.OtsuThreshold(fwdImage())})
+	check("OtsuThresholdGray", []any{OtsuThresholdGray(fwdGray())}, []any{ops.OtsuThresholdGray(fwdGray())})
 	check("Prewitt", []any{Prewitt(fwdImage())}, []any{ops.Prewitt(fwdImage())})
 	check("PrewittRaster", []any{PrewittRaster(ops.AsRaster(fwdImage()))}, []any{ops.PrewittRaster(ops.AsRaster(fwdImage()))})
 	check("RGBToHSV", []any{RGBToHSV(fwdImage())}, []any{ops.RGBToHSV(fwdImage())})

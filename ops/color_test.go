@@ -61,6 +61,45 @@ func TestOtsuThresholdAllWhite(t *testing.T) {
 	}
 }
 
+func TestOtsuThresholdGrayMatchesRGBA(t *testing.T) {
+	// A sub-image (stride > width, non-zero origin) with every grey level present.
+	base := image.NewGray(image.Rect(0, 0, 40, 30))
+	for i := range base.Pix {
+		base.Pix[i] = uint8((i*37 + i/7) % 256)
+	}
+	for _, g := range []*image.Gray{base, base.SubImage(image.Rect(5, 3, 33, 25)).(*image.Gray)} {
+		if got, want := OtsuThresholdGray(g), OtsuThreshold(g); got != want {
+			t.Fatalf("gray otsu = %d, RGBA path %d", got, want)
+		}
+	}
+	// Every constant level, and a two-level split at each pair of ends.
+	for v := 0; v < 256; v += 5 {
+		g := image.NewGray(image.Rect(0, 0, 4, 2))
+		for i := range g.Pix {
+			g.Pix[i] = uint8(v)
+			if i%2 == 1 {
+				g.Pix[i] = uint8(255 - v)
+			}
+		}
+		if got, want := OtsuThresholdGray(g), OtsuThreshold(g); got != want {
+			t.Fatalf("split %d: gray otsu = %d, RGBA path %d", v, got, want)
+		}
+	}
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("nil image panicked: %v", r)
+			}
+		}()
+		if OtsuThresholdGray(nil) != 0 || OtsuThresholdGray(image.NewGray(image.Rectangle{})) != 0 {
+			t.Error("nil or empty image must give 0")
+		}
+	}()
+	if n := testing.AllocsPerRun(5, func() { OtsuThresholdGray(base) }); n != 0 {
+		t.Fatalf("OtsuThresholdGray allocates %v times", n)
+	}
+}
+
 func TestHSVRoundTrip(t *testing.T) {
 	// A spread of colours must survive RGB->HSV->RGB within a small tolerance
 	// (the byte encoding of hue/sat/val is lossy).

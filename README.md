@@ -132,6 +132,7 @@ Point & colour:
 - `images.AdjustContrast(img, factor)` — about mid-point 128, clamped
 - `images.RGBToHSV(img)` / `images.HSVToRGB(img)` — byte-encoded, round-trip-stable
 - `images.OtsuThreshold(img)` — Otsu level (matches `skimage.filters.threshold_otsu`)
+- `images.OtsuThresholdGray(g)` — the same level read in place from an `*image.Gray`, no RGBA copy
 - `images.Threshold(img, t)` / `images.Otsu(img)` — binarise on luminance
 
 Filters:

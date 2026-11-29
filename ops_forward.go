@@ -288,6 +288,11 @@ func OtsuThreshold(img image.Image) uint8 {
 	return ops.OtsuThreshold(img)
 }
 
+// OtsuThresholdGray forwards to [ops.OtsuThresholdGray], the codec-free implementation.
+func OtsuThresholdGray(g *image.Gray) uint8 {
+	return ops.OtsuThresholdGray(g)
+}
+
 // Prewitt forwards to [ops.Prewitt], the codec-free implementation.
 func Prewitt(img image.Image) *image.RGBA {
 	return ops.Prewitt(img)
