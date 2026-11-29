@@ -135,6 +135,10 @@ Morphology (grayscale square element, also binary on 0/255 images):
 
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max
 - `images.Open(img, r)` / `images.Close(img, r)` — erode→dilate / dilate→erode
+- `images.Reconstruct(marker, mask, images.Connect4)` — grayscale geodesic
+  reconstruction by dilation to stability (`Connect4`/`Connect8`); spreads a
+  seed through mask-connected regions, restoring thin channels an Open/Close
+  erases, with disconnected islands left at their marker value
 
 Geometry:
 

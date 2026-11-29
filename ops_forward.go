@@ -17,6 +17,9 @@ type Affine = ops.Affine
 // BorderMode is [ops.BorderMode].
 type BorderMode = ops.BorderMode
 
+// Connectivity is [ops.Connectivity].
+type Connectivity = ops.Connectivity
+
 // Interp is [ops.Interp].
 type Interp = ops.Interp
 
@@ -33,6 +36,8 @@ const (
 	Bilinear        = ops.Bilinear
 	BorderConstant  = ops.BorderConstant
 	BorderEdge      = ops.BorderEdge
+	Connect4        = ops.Connect4
+	Connect8        = ops.Connect8
 	InterpBilinear  = ops.InterpBilinear
 	InterpNearest   = ops.InterpNearest
 	Lanczos         = ops.Lanczos
@@ -257,6 +262,16 @@ func Prewitt(img image.Image) *image.RGBA {
 // PrewittRaster forwards to [ops.PrewittRaster], the codec-free implementation.
 func PrewittRaster(src *raster.Image) *raster.Image {
 	return ops.PrewittRaster(src)
+}
+
+// Reconstruct forwards to [ops.Reconstruct], the codec-free implementation.
+func Reconstruct(marker, mask image.Image, conn Connectivity) (*image.RGBA, error) {
+	return ops.Reconstruct(marker, mask, conn)
+}
+
+// ReconstructRaster forwards to [ops.ReconstructRaster], the codec-free implementation.
+func ReconstructRaster(marker, mask *raster.Image, conn Connectivity) (*raster.Image, error) {
+	return ops.ReconstructRaster(marker, mask, conn)
 }
 
 // RGBToHSV forwards to [ops.RGBToHSV], the codec-free implementation.

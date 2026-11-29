@@ -40,7 +40,10 @@
 // Phase 2 adds grayscale morphology over a square structuring element: Erode
 // and Dilate (per-channel local min/max, matching scipy.ndimage.grey_erosion
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
-// these reduce to ordinary binary morphology.
+// these reduce to ordinary binary morphology. Reconstruct is grayscale
+// morphological reconstruction by dilation: geodesic dilation of a marker
+// under a mask, over four- or eight-connectivity, iterated to the fixed point
+// (matching skimage.morphology.reconstruction).
 //
 // The operations are implemented in the codec-free subpackage
 // github.com/go-images/images/ops and forwarded here under the same names.

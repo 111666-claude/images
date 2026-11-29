@@ -119,6 +119,9 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
+  `Reconstruct` adds grayscale geodesic reconstruction by dilation (marker
+  under mask, `Connect4`/`Connect8`, two-scan hybrid FIFO flood to the fixed
+  point, matching `skimage.morphology.reconstruction`).
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 
