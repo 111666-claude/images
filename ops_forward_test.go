@@ -169,6 +169,13 @@ func TestForwardersAreIdentity(t *testing.T) {
 		b0, b1 := ops.OpenRaster(ops.AsRaster(fwdImage()), 1)
 		check("OpenRaster", []any{a0, a1}, []any{b0, b1})
 	}
+	{
+		m := image.NewGray(image.Rect(0, 0, 4, 2))
+		m.Pix[0], m.Pix[1], m.Pix[7] = 1, 1, 1
+		a0, a1 := ConnectedComponents(m, ComponentOptions{})
+		b0, b1 := ops.ConnectedComponents(m, ops.ComponentOptions{})
+		check("ConnectedComponents", []any{a0, a1}, []any{b0, b1})
+	}
 	check("Otsu", []any{Otsu(fwdImage())}, []any{ops.Otsu(fwdImage())})
 	check("OtsuRaster", []any{OtsuRaster(ops.AsRaster(fwdImage()))}, []any{ops.OtsuRaster(ops.AsRaster(fwdImage()))})
 	check("OtsuThreshold", []any{OtsuThreshold(fwdImage())}, []any{ops.OtsuThreshold(fwdImage())})

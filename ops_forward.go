@@ -17,6 +17,12 @@ type Affine = ops.Affine
 // BorderMode is [ops.BorderMode].
 type BorderMode = ops.BorderMode
 
+// Component is [ops.Component].
+type Component = ops.Component
+
+// ComponentOptions is [ops.ComponentOptions].
+type ComponentOptions = ops.ComponentOptions
+
 // Interp is [ops.Interp].
 type Interp = ops.Interp
 
@@ -40,20 +46,32 @@ const (
 	Bilinear           = ops.Bilinear
 	BorderConstant     = ops.BorderConstant
 	BorderEdge         = ops.BorderEdge
-	InterpBilinear     = ops.InterpBilinear
-	InterpNearest      = ops.InterpNearest
-	Lanczos            = ops.Lanczos
-	NearestNeighbor    = ops.NearestNeighbor
-	Variance           = ops.Variance
+
+	DefaultComponentMaxComponents = ops.DefaultComponentMaxComponents
+	DefaultComponentMaxPixels     = ops.DefaultComponentMaxPixels
+	DefaultComponentMaxRuns       = ops.DefaultComponentMaxRuns
+
+	InterpBilinear  = ops.InterpBilinear
+	InterpNearest   = ops.InterpNearest
+	Lanczos         = ops.Lanczos
+	NearestNeighbor = ops.NearestNeighbor
+	Variance        = ops.Variance
 )
 
 // The errors of [ops], under their names here.
 var (
-	ErrSkewAtLimit = ops.ErrSkewAtLimit
-	ErrSkewBlank   = ops.ErrSkewBlank
-	ErrSkewEmpty   = ops.ErrSkewEmpty
-	ErrSkewOptions = ops.ErrSkewOptions
+	ErrComponentLimit   = ops.ErrComponentLimit
+	ErrComponentOptions = ops.ErrComponentOptions
+	ErrSkewAtLimit      = ops.ErrSkewAtLimit
+	ErrSkewBlank        = ops.ErrSkewBlank
+	ErrSkewEmpty        = ops.ErrSkewEmpty
+	ErrSkewOptions      = ops.ErrSkewOptions
 )
+
+// ConnectedComponents forwards to [ops.ConnectedComponents], the codec-free implementation.
+func ConnectedComponents(mask *image.Gray, opt ComponentOptions) ([]Component, error) {
+	return ops.ConnectedComponents(mask, opt)
+}
 
 // AdjustBrightness forwards to [ops.AdjustBrightness], the codec-free implementation.
 func AdjustBrightness(img image.Image, delta float64) *image.RGBA {
