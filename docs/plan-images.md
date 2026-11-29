@@ -119,6 +119,13 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
+- **Harris corners (DONE)** — `HarrisCorners(sigma, k, threshold)`: coverage-
+  weighted luminance, Gaussian-smoothed Sobel structure tensor
+  (mirroring `skimage.feature.corner_harris` method="k"), response
+  `det(M) − k·trace(M)²`, then threshold and strongest-first Chebyshev
+  non-maximum suppression. A straight edge gives a non-positive response, so
+  only junctions/corners are returned; transparent and flat regions, narrow
+  strips and empty bounds all yield no corners.
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 

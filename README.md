@@ -82,6 +82,10 @@ Edges:
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
 
+Features:
+
+- `images.HarrisCorners(img, sigma, k, threshold)` — Harris corner detector (Gaussian-smoothed structure tensor → `det(M) − k·trace(M)²` → threshold + non-maximum suppression), returns response-sorted `[]images.Corner`; unlike Sobel it ignores straight edges and fires only at junctions/corners
+
 Morphology (grayscale square element, also binary on 0/255 images):
 
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max

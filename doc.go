@@ -40,7 +40,11 @@
 // Phase 2 adds grayscale morphology over a square structuring element: Erode
 // and Dilate (per-channel local min/max, matching scipy.ndimage.grey_erosion
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
-// these reduce to ordinary binary morphology.
+// these reduce to ordinary binary morphology. It also adds the Harris corner
+// detector, HarrisCorners: a Gaussian-smoothed structure tensor scored with
+// det(M) - k*trace(M)^2 and reduced by thresholding plus non-maximum
+// suppression, returning response-sorted corners where two gradient directions
+// meet (junctions), never along a single straight edge.
 //
 // docs/perf.md reports honest go-images-vs-scikit-image/SciPy benchmarks and
 // correctness checks for the hot operations.

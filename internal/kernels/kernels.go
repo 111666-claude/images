@@ -422,19 +422,31 @@ func lumaPlane(src []uint8, width, height int) []float64 {
 // than on the three colour channels. The result stays in float64 [0,255] so the
 // subsequent Sobel gradients are computed without an intermediate byte rounding.
 func GaussianPlane(src []uint8, width, height int, sigma float64) []float64 {
-	lum := lumaPlane(src, width, height)
+	return smoothPlane(lumaPlane(src, width, height), width, height, sigma)
+}
+
+// smoothPlane applies a separable Gaussian of standard deviation sigma
+// (clamp-to-edge borders) to the width*height scalar plane in, returning a
+// freshly allocated plane of the same size. The two passes stay in float64 with
+// no intermediate rounding. It backs both GaussianPlane (Canny) and the
+// structure-tensor smoothing of HarrisResponse. For an empty plane it returns
+// an empty (non-nil) slice.
+func smoothPlane(in []float64, width, height int, sigma float64) []float64 {
+	n := width * height
+	if n == 0 {
+		return []float64{}
+	}
 	k := GaussianKernel1D(sigma)
 	radius := len(k) / 2
-	n := width * height
 	tmp := make([]float64, n)
-	// Horizontal pass: lum -> tmp.
+	// Horizontal pass: in -> tmp.
 	forLines(height, width, func(lo, hi int) {
 		for y := lo; y < hi; y++ {
 			row := y * width
 			for x := 0; x < width; x++ {
 				var s float64
 				for t := -radius; t <= radius; t++ {
-					s += k[t+radius] * lum[row+clampIndex(x+t, width)]
+					s += k[t+radius] * in[row+clampIndex(x+t, width)]
 				}
 				tmp[row+x] = s
 			}
@@ -454,6 +466,77 @@ func GaussianPlane(src []uint8, width, height int, sigma float64) []float64 {
 		}
 	})
 	return out
+}
+
+// premulLumaPlane converts the width*height RGBA image src to a tightly packed
+// plane of Rec. 601 luminance weighted by coverage (one float64 per pixel):
+//
+//	luma = alpha/255 * (0.299*R + 0.587*G + 0.114*B)
+//
+// Premultiplying by alpha makes a fully transparent pixel contribute zero
+// luminance whatever its stored RGB, so transparent cut-outs and uniform
+// transparent fields cannot create phantom gradients (and therefore phantom
+// corners) at the colour stored under the alpha mask. An opaque image reduces
+// to the ordinary lumaPlane values.
+func premulLumaPlane(src []uint8, width, height int) []float64 {
+	lum := make([]float64, width*height)
+	for i := range lum {
+		j := i * 4
+		rgb := 0.299*float64(src[j]) + 0.587*float64(src[j+1]) + 0.114*float64(src[j+2])
+		lum[i] = float64(src[j+3]) / 255 * rgb
+	}
+	return lum
+}
+
+// HarrisResponse returns the Harris corner response plane (one float64 per
+// pixel, row-major) of the width*height RGBA image src. It implements the
+// classic Harris & Stephens detector, mirroring skimage.feature.corner_harris
+// with method="k":
+//
+//  1. a coverage-weighted luminance plane (premulLumaPlane) is smoothed by a
+//     separable Gaussian of standard deviation sigma (clamp-to-edge), matching
+//     skimage's gaussian pre-filter;
+//  2. Sobel gradients gx, gy are estimated on the smoothed plane (the same
+//     operator as Canny);
+//  3. the structure-tensor products gx*gx, gx*gy, gy*gy are themselves smoothed
+//     by the same Gaussian, giving the local tensor [[A,B],[B,C]] at every
+//     pixel;
+//  4. the response R = (A*C - B*B) - k*(A+C)^2 is returned. R is strongly
+//     positive at a corner (two significant gradient directions), negative
+//     along a single straight edge, and ~0 in a flat region.
+//
+// Because luminance is kept on the [0,255] scale, the tensor entries — and so
+// R — carry that scale squared; callers threshold R with an absolute value on
+// that scale. Borders use clamp-to-edge addressing, so single-row or
+// single-column images (where every neighbour clamps to the same row or column)
+// degenerate to zero gradients and produce no corners. The caller validates
+// sigma > 0 and 0 < k < 0.25.
+func HarrisResponse(src []uint8, width, height int, sigma, k float64) []float64 {
+	lum := smoothPlane(premulLumaPlane(src, width, height), width, height, sigma)
+	n := width * height
+	ixx := make([]float64, n)
+	ixy := make([]float64, n)
+	iyy := make([]float64, n)
+	forLines(height, width, func(lo, hi int) {
+		for y := lo; y < hi; y++ {
+			for x := 0; x < width; x++ {
+				dx, dy := sobelGradients(lum, width, height, x, y)
+				i := y*width + x
+				ixx[i] = dx * dx
+				ixy[i] = dx * dy
+				iyy[i] = dy * dy
+			}
+		}
+	})
+	a := smoothPlane(ixx, width, height, sigma)
+	b := smoothPlane(ixy, width, height, sigma)
+	c := smoothPlane(iyy, width, height, sigma)
+	resp := make([]float64, n)
+	for i := range resp {
+		trace := a[i] + c[i]
+		resp[i] = (a[i]*c[i] - b[i]*b[i]) - k*trace*trace
+	}
+	return resp
 }
 
 // sobelGradients computes, for the pixel at (x, y) of a width*height luminance
