@@ -8,6 +8,7 @@ package ops
 import (
 	"errors"
 	"image"
+	"image/color"
 	"math/rand"
 	"reflect"
 	"sort"
@@ -26,7 +27,7 @@ func floodComponents(m *image.Gray, conn int) []Component {
 			if seen[y*w+x] || m.Pix[y*m.Stride+x] == 0 {
 				continue
 			}
-			c := Component{Bounds: image.Rect(x, y, x+1, y+1)}
+			c := Component{Bounds: image.Rect(x, y, x+1, y+1), Seed: image.Pt(x, y).Add(b.Min)}
 			stack := [][2]int{{x, y}}
 			seen[y*w+x] = true
 			for len(stack) > 0 {
@@ -100,6 +101,45 @@ func TestComponentsMatchFloodFill(t *testing.T) {
 				t.Fatalf("case %d conn %d %dx%d: got %v want %v", i, conn, w, h, got, want)
 			}
 		}
+	}
+}
+
+// The corner of a component's box need not be one of its pixels: here the box
+// of the L starts at (10,20) but its first pixel is (11,20), and another
+// component sits inside the box. Seed names the right one.
+func TestComponentsSeedIsAPixelOfTheComponent(t *testing.T) {
+	m := image.NewGray(image.Rect(10, 20, 15, 25))
+	for _, p := range []image.Point{{11, 20}, {11, 21}, {10, 21}, {11, 22}, {13, 22}} {
+		m.SetGray(p.X, p.Y, color.Gray{255})
+	}
+	// (11,20),(11,21),(10,21),(11,22) are one 4-connected L; (13,22) is alone.
+	c, err := ConnectedComponents(m, ComponentOptions{Connectivity: 4})
+	if err != nil || len(c) != 2 {
+		t.Fatalf("got %v %v", c, err)
+	}
+	if c[0].Seed != image.Pt(11, 20) || c[0].Bounds.Min != image.Pt(10, 20) {
+		t.Errorf("L: seed %v bounds %v", c[0].Seed, c[0].Bounds)
+	}
+	if m.GrayAt(c[0].Bounds.Min.X, c[0].Bounds.Min.Y).Y != 0 {
+		t.Fatal("test premise: box corner must be background")
+	}
+	if c[1].Seed != image.Pt(13, 22) {
+		t.Errorf("dot: seed %v", c[1].Seed)
+	}
+}
+
+func TestComponentsRefuseNilAndHugeSide(t *testing.T) {
+	if _, err := ConnectedComponents(nil, ComponentOptions{}); !errors.Is(err, ErrComponentOptions) {
+		t.Errorf("nil image: %v", err)
+	}
+	// Zero rows, so the pixel product is 0 and only the side bound can refuse.
+	wide := &image.Gray{Rect: image.Rect(0, 0, 1<<30+1, 0)}
+	if _, err := ConnectedComponents(wide, ComponentOptions{}); !errors.Is(err, ErrComponentLimit) {
+		t.Errorf("wide image: %v", err)
+	}
+	tall := &image.Gray{Rect: image.Rect(0, 0, 0, 1<<30+1)}
+	if _, err := ConnectedComponents(tall, ComponentOptions{}); !errors.Is(err, ErrComponentLimit) {
+		t.Errorf("tall image: %v", err)
 	}
 }
 

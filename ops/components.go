@@ -77,6 +77,11 @@ type Component struct {
 	Bounds image.Rectangle
 	// Area is the number of foreground pixels.
 	Area int
+	// Seed is the first pixel of the component in reading order (the leftmost
+	// pixel of its topmost row), in the coordinates of the image. It is always a
+	// foreground pixel OF THIS COMPONENT, which the corner of Bounds need not be:
+	// a flood fill started at Seed visits exactly the component.
+	Seed image.Point
 }
 
 // run is one horizontal stretch [x0, x1) of foreground on row y.
@@ -177,7 +182,7 @@ func ConnectedComponents(mask *image.Gray, opt ComponentOptions) ([]Component, e
 			if len(comps) >= opt.MaxComponents {
 				return nil, fmt.Errorf("%w: more than %d components", ErrComponentLimit, opt.MaxComponents)
 			}
-			comps = append(comps, Component{Bounds: image.Rect(int(r.x0), int(r.y), int(r.x1), int(r.y)+1)})
+			comps = append(comps, Component{Bounds: image.Rect(int(r.x0), int(r.y), int(r.x1), int(r.y)+1), Seed: image.Pt(int(r.x0), int(r.y))})
 			c = int32(len(comps))
 			index[root] = c
 		}
@@ -189,6 +194,7 @@ func ConnectedComponents(mask *image.Gray, opt ComponentOptions) ([]Component, e
 	}
 	for i := range comps {
 		comps[i].Bounds = comps[i].Bounds.Add(b.Min)
+		comps[i].Seed = comps[i].Seed.Add(b.Min)
 	}
 	return comps, nil
 }

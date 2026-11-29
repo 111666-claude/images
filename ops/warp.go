@@ -174,6 +174,46 @@ func Rotate(img image.Image, angle float64, resize bool) *image.RGBA {
 	return Warp(src, tform, outW, outH, InterpBilinear, BorderConstant, 0)
 }
 
+// RotateGray turns a grey image by angle degrees counter-clockwise about its
+// centre, with [Rotate]'s geometry (the output keeps the input's size) and its
+// bilinear sampling, but in one byte per pixel: [Rotate] converts to RGBA (four
+// bytes) and returns RGBA (four more), which at the largest page a caller may
+// accept is the dominant allocation. Pixels sampled from outside the input take
+// the value fill, so a page of dark text on paper is turned with fill 255 and
+// needs no inversion round trip. With fill 0 the result is channel 0 of
+// Rotate(src, angle, false) for a grey source, byte for byte.
+//
+// The result has its own pixels, anchored at the origin.
+func RotateGray(src *image.Gray, angle float64, fill uint8) *image.Gray {
+	b := src.Bounds()
+	cols, rows := b.Dx(), b.Dy()
+	dst := image.NewGray(image.Rect(0, 0, cols, rows))
+	cx := float64(cols)/2 - 0.5
+	cy := float64(rows)/2 - 0.5
+	tform := Translation(-cx, -cy).Then(Rotation(angle * math.Pi / 180)).Then(Translation(cx, cy))
+	at := func(x, y int) float64 {
+		v := fill
+		if uint(x) < uint(cols) && uint(y) < uint(rows) {
+			v = src.Pix[y*src.Stride+x]
+		}
+		return float64(v)
+	}
+	for oy := 0; oy < rows; oy++ {
+		out := dst.Pix[oy*dst.Stride : oy*dst.Stride+cols]
+		for ox := range out {
+			sx, sy := tform.Apply(float64(ox), float64(oy))
+			x0, y0 := int(math.Floor(sx)), int(math.Floor(sy))
+			dx, dy := sx-float64(x0), sy-float64(y0)
+			p00, p01 := at(x0, y0)/255, at(x0+1, y0)/255
+			p10, p11 := at(x0, y0+1)/255, at(x0+1, y0+1)/255
+			top := p00*(1-dx) + p01*dx
+			bot := p10*(1-dx) + p11*dx
+			out[ox] = unitByteClamp(top*(1-dy) + bot*dy)
+		}
+	}
+	return dst
+}
+
 // sampleNearest writes the nearest-pixel sample at (sx, sy) into out (4 bytes).
 // The coordinate is rounded half away from zero, matching scikit-image's order-0
 // interpolation (its Cython path uses the C library round).

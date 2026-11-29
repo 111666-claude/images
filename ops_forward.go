@@ -353,6 +353,11 @@ func Rotate90Raster(src *raster.Image) *raster.Image {
 	return ops.Rotate90Raster(src)
 }
 
+// RotateGray forwards to [ops.RotateGray], the codec-free implementation.
+func RotateGray(src *image.Gray, angle float64, fill uint8) *image.Gray {
+	return ops.RotateGray(src, angle, fill)
+}
+
 // Rotation forwards to [ops.Rotation], the codec-free implementation.
 func Rotation(theta float64) Affine {
 	return ops.Rotation(theta)

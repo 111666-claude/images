@@ -194,6 +194,13 @@ func TestForwardersAreIdentity(t *testing.T) {
 		check("ResizeRaster", []any{a0, a1}, []any{b0, b1})
 	}
 	check("Rotate", []any{Rotate(fwdImage(), 1, true)}, []any{ops.Rotate(fwdImage(), 1, true)})
+	{
+		g := image.NewGray(image.Rect(0, 0, 5, 4))
+		for i := range g.Pix {
+			g.Pix[i] = uint8(40 * i % 251)
+		}
+		check("RotateGray", []any{RotateGray(g, 7, 255)}, []any{ops.RotateGray(g, 7, 255)})
+	}
 	check("Rotate180", []any{Rotate180(fwdImage())}, []any{ops.Rotate180(fwdImage())})
 	check("Rotate180Raster", []any{Rotate180Raster(ops.AsRaster(fwdImage()))}, []any{ops.Rotate180Raster(ops.AsRaster(fwdImage()))})
 	check("Rotate270", []any{Rotate270(fwdImage())}, []any{ops.Rotate270(fwdImage())})
