@@ -142,6 +142,34 @@ Filters:
 - `images.Median(img, radius)` — square median (matches `scipy.ndimage.median_filter`, `mode="nearest"`)
 - `images.UnsharpMask(img, radius, amount)` — sharpen via `src + amount*(src − blur)` (matches `skimage.filters.unsharp_mask`)
 - `images.Sharpen(img)` — `UnsharpMask(img, 1.0, 1.0)`
+- `images.FocusStack(imgs, images.FocusOptions{...})` — combine a stack of
+  already-aligned frames of the same size, keeping the sharpest source at each
+  pixel (see below)
+
+### Focus stacking
+
+A camera focuses one distance at a time: photographing textured near objects
+and a distant scene in one shot leaves each sharp in a different frame, and
+averaging the frames blurs both. `FocusStack` measures, per pixel, the local
+high-frequency energy of every source (the mean of the squared 3×3 Laplacian
+over a square window) and combines the sources weighted by that energy, so the
+frame carrying detail there wins and the transition across a focus boundary
+spreads over a window instead of leaving a seam.
+
+```go
+frames := []image.Image{near, middle, far} // same size, already registered
+merged, err := images.FocusStack(frames, images.FocusOptions{})
+```
+
+Registration is **not** done here: pass frames that are already aligned, and
+frames of different sizes are refused (`images.ErrFocusSize`) rather than
+resampled. `Radius` (default 4) is the half-width of the energy window — the
+smoothing of the choice; `Power` (default 2) sharpens the preference for the
+strongest source. Equal-energy pixels (two flat frames) get an equal-weight
+mean, a single frame is copied through byte for byte, and alpha keeps its
+meaning: a source fully transparent at a pixel does not vote there, and a pixel
+transparent in every source stays transparent. Memory grows with the image and
+not with the number of frames.
 
 Edges:
 

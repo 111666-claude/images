@@ -20,6 +20,9 @@ type BorderMode = ops.BorderMode
 // Interp is [ops.Interp].
 type Interp = ops.Interp
 
+// FocusOptions is [ops.FocusOptions].
+type FocusOptions = ops.FocusOptions
+
 // Kernel is [ops.Kernel].
 type Kernel = ops.Kernel
 
@@ -49,10 +52,14 @@ const (
 
 // The errors of [ops], under their names here.
 var (
-	ErrSkewAtLimit = ops.ErrSkewAtLimit
-	ErrSkewBlank   = ops.ErrSkewBlank
-	ErrSkewEmpty   = ops.ErrSkewEmpty
-	ErrSkewOptions = ops.ErrSkewOptions
+	ErrFocusEmpty   = ops.ErrFocusEmpty
+	ErrFocusImage   = ops.ErrFocusImage
+	ErrFocusOptions = ops.ErrFocusOptions
+	ErrFocusSize    = ops.ErrFocusSize
+	ErrSkewAtLimit  = ops.ErrSkewAtLimit
+	ErrSkewBlank    = ops.ErrSkewBlank
+	ErrSkewEmpty    = ops.ErrSkewEmpty
+	ErrSkewOptions  = ops.ErrSkewOptions
 )
 
 // AdjustBrightness forwards to [ops.AdjustBrightness], the codec-free implementation.
@@ -178,6 +185,11 @@ func FlipVertical(img image.Image) *image.RGBA {
 // FlipVerticalRaster forwards to [ops.FlipVerticalRaster], the codec-free implementation.
 func FlipVerticalRaster(src *raster.Image) *raster.Image {
 	return ops.FlipVerticalRaster(src)
+}
+
+// FocusStack forwards to [ops.FocusStack], the codec-free implementation.
+func FocusStack(imgs []image.Image, opt FocusOptions) (*image.RGBA, error) {
+	return ops.FocusStack(imgs, opt)
 }
 
 // GaussianBlur forwards to [ops.GaussianBlur], the codec-free implementation.

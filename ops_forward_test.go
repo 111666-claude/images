@@ -131,6 +131,11 @@ func TestForwardersAreIdentity(t *testing.T) {
 	check("FlipVertical", []any{FlipVertical(fwdImage())}, []any{ops.FlipVertical(fwdImage())})
 	check("FlipVerticalRaster", []any{FlipVerticalRaster(ops.AsRaster(fwdImage()))}, []any{ops.FlipVerticalRaster(ops.AsRaster(fwdImage()))})
 	{
+		a0, a1 := FocusStack([]image.Image{fwdImage(), fwdImage()}, FocusOptions{})
+		b0, b1 := ops.FocusStack([]image.Image{fwdImage(), fwdImage()}, FocusOptions{})
+		check("FocusStack", []any{a0, a1}, []any{b0, b1})
+	}
+	{
 		a0, a1 := GaussianBlur(fwdImage(), 1)
 		b0, b1 := ops.GaussianBlur(fwdImage(), 1)
 		check("GaussianBlur", []any{a0, a1}, []any{b0, b1})

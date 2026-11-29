@@ -119,6 +119,14 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
+- **Focus stacking (DONE)** — `FocusStack` fuses a stack of already-aligned
+  frames of the same size, weighting each source by its local high-frequency
+  energy (the mean of the squared 3×3 Laplacian over a `Radius` window). The
+  window smooths the choice, so a focus boundary blends over a band rather than
+  cutting a seam; equal energies fall back to a plain mean, a single frame is
+  copied unchanged, and alpha is preserved as a weighted mean of premultiplied
+  samples. Registration is the caller's job (`ErrFocusSize` refuses mismatched
+  sizes), and memory grows with the image, not the stack depth.
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 

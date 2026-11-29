@@ -42,6 +42,12 @@
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
 // these reduce to ordinary binary morphology.
 //
+// FocusStack combines a stack of aligned frames into one picture that is sharp
+// everywhere, keeping at each pixel the source with the most local
+// high-frequency energy (a windowed squared Laplacian), with a smooth blend
+// across focus boundaries. Registration is the caller's job, and frames of
+// different sizes are refused.
+//
 // The operations are implemented in the codec-free subpackage
 // github.com/go-images/images/ops and forwarded here under the same names.
 // A program that only processes pixels should import ops: importing this
