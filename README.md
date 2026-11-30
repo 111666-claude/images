@@ -150,6 +150,18 @@ Edges:
 - `images.Prewitt(img)` / `images.Scharr(img)` / `images.SobelMag(img)` — normalised gradient magnitude (match `skimage.filters.{prewitt,scharr,sobel}`)
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
+- `images.FitEllipse(points, images.EllipseOptions{})` — robustly fit one
+  ellipse to two-dimensional edge points (a gauge rim, an instrument bezel):
+  returns the centre, the semi-axes longest-first, the major-axis angle and
+  the per-point inlier mask and residuals. A deterministic RANSAC (fixed
+  seed: same points, same ellipse) around Fitzgibbon's direct
+  ellipse-specific least squares, scored by Sampson distance, so a minority
+  of outliers and local gaps in the arc are tolerated. Fewer than six points,
+  a collinear set and an unfittable set are `images.ErrEllipsePoints`,
+  `images.ErrEllipseCollinear` and `images.ErrEllipseNoFit`; a near-circle
+  (axis ratio ≥ `images.EllipseCircleRatio`) comes back with
+  `Ellipse.AngleValid` false and the angle zeroed, because the orientation of
+  a circle is noise. No path returns a NaN.
 
 Morphology (grayscale square element, also binary on 0/255 images):
 

@@ -5,6 +5,7 @@ package images
 import (
 	"image"
 	"image/color"
+	"math"
 	"reflect"
 	"testing"
 
@@ -34,6 +35,19 @@ func fwdSkewPage() *image.RGBA {
 		}
 	}
 	return img
+}
+
+// fwdEllipsePoints is a synthetic tilted ellipse with a few outliers, because
+// FitEllipse refuses degenerate sets and comparing two refusals would say
+// nothing about what is forwarded.
+func fwdEllipsePoints() []image.Point {
+	var pts []image.Point
+	for i := 0; i < 120; i++ {
+		t := float64(i) * 0.0523599 // 3° steps
+		x, y := 60*math.Cos(t), 25*math.Sin(t)
+		pts = append(pts, image.Pt(int(100+x*0.8-y*0.6+0.5), int(80+x*0.6+y*0.8+0.5)))
+	}
+	return append(pts, image.Pt(0, 0), image.Pt(300, 200), image.Pt(50, 190))
 }
 
 // TestForwardersAreIdentity calls every root forwarder and its ops target
@@ -125,6 +139,11 @@ func TestForwardersAreIdentity(t *testing.T) {
 		a0, a1 := ErodeRaster(ops.AsRaster(fwdImage()), 1)
 		b0, b1 := ops.ErodeRaster(ops.AsRaster(fwdImage()), 1)
 		check("ErodeRaster", []any{a0, a1}, []any{b0, b1})
+	}
+	{
+		a0, a1 := FitEllipse(fwdEllipsePoints(), EllipseOptions{})
+		b0, b1 := ops.FitEllipse(fwdEllipsePoints(), EllipseOptions{})
+		check("FitEllipse", []any{a0, a1}, []any{b0, b1})
 	}
 	check("FlipHorizontal", []any{FlipHorizontal(fwdImage())}, []any{ops.FlipHorizontal(fwdImage())})
 	check("FlipHorizontalRaster", []any{FlipHorizontalRaster(ops.AsRaster(fwdImage()))}, []any{ops.FlipHorizontalRaster(ops.AsRaster(fwdImage()))})

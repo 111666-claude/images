@@ -23,6 +23,15 @@ type Component = ops.Component
 // ComponentOptions is [ops.ComponentOptions].
 type ComponentOptions = ops.ComponentOptions
 
+// Ellipse is [ops.Ellipse].
+type Ellipse = ops.Ellipse
+
+// EllipseFit is [ops.EllipseFit].
+type EllipseFit = ops.EllipseFit
+
+// EllipseOptions is [ops.EllipseOptions].
+type EllipseOptions = ops.EllipseOptions
+
 // Interp is [ops.Interp].
 type Interp = ops.Interp
 
@@ -51,6 +60,10 @@ const (
 	DefaultComponentMaxPixels     = ops.DefaultComponentMaxPixels
 	DefaultComponentMaxRuns       = ops.DefaultComponentMaxRuns
 
+	DefaultEllipseInlierThreshold = ops.DefaultEllipseInlierThreshold
+	DefaultEllipseIterations      = ops.DefaultEllipseIterations
+	EllipseCircleRatio            = ops.EllipseCircleRatio
+
 	InterpBilinear  = ops.InterpBilinear
 	InterpNearest   = ops.InterpNearest
 	Lanczos         = ops.Lanczos
@@ -62,6 +75,10 @@ const (
 var (
 	ErrComponentLimit   = ops.ErrComponentLimit
 	ErrComponentOptions = ops.ErrComponentOptions
+	ErrEllipseCollinear = ops.ErrEllipseCollinear
+	ErrEllipseNoFit     = ops.ErrEllipseNoFit
+	ErrEllipseOptions   = ops.ErrEllipseOptions
+	ErrEllipsePoints    = ops.ErrEllipsePoints
 	ErrSkewAtLimit      = ops.ErrSkewAtLimit
 	ErrSkewBlank        = ops.ErrSkewBlank
 	ErrSkewEmpty        = ops.ErrSkewEmpty
@@ -176,6 +193,11 @@ func Erode(img image.Image, radius int) (*image.RGBA, error) {
 // ErodeRaster forwards to [ops.ErodeRaster], the codec-free implementation.
 func ErodeRaster(src *raster.Image, radius int) (*raster.Image, error) {
 	return ops.ErodeRaster(src, radius)
+}
+
+// FitEllipse forwards to [ops.FitEllipse], the codec-free implementation.
+func FitEllipse(points []image.Point, opt EllipseOptions) (EllipseFit, error) {
+	return ops.FitEllipse(points, opt)
 }
 
 // FlipHorizontal forwards to [ops.FlipHorizontal], the codec-free implementation.
