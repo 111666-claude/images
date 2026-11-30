@@ -60,12 +60,13 @@ const (
 
 // The errors of [ops], under their names here.
 var (
-	ErrComponentLimit   = ops.ErrComponentLimit
-	ErrComponentOptions = ops.ErrComponentOptions
-	ErrSkewAtLimit      = ops.ErrSkewAtLimit
-	ErrSkewBlank        = ops.ErrSkewBlank
-	ErrSkewEmpty        = ops.ErrSkewEmpty
-	ErrSkewOptions      = ops.ErrSkewOptions
+	ErrComponentLimit     = ops.ErrComponentLimit
+	ErrComponentOptions   = ops.ErrComponentOptions
+	ErrLocalBinaryPattern = ops.ErrLocalBinaryPattern
+	ErrSkewAtLimit        = ops.ErrSkewAtLimit
+	ErrSkewBlank          = ops.ErrSkewBlank
+	ErrSkewEmpty          = ops.ErrSkewEmpty
+	ErrSkewOptions        = ops.ErrSkewOptions
 )
 
 // ConnectedComponents forwards to [ops.ConnectedComponents], the codec-free implementation.
@@ -251,6 +252,21 @@ func Laplacian(img image.Image) *image.RGBA {
 // LaplacianRaster forwards to [ops.LaplacianRaster], the codec-free implementation.
 func LaplacianRaster(src *raster.Image) *raster.Image {
 	return ops.LaplacianRaster(src)
+}
+
+// LocalBinaryPattern forwards to [ops.LocalBinaryPattern], the codec-free implementation.
+func LocalBinaryPattern(img image.Image, radius int) (*image.Gray, error) {
+	return ops.LocalBinaryPattern(img, radius)
+}
+
+// LocalBinaryPatternGray forwards to [ops.LocalBinaryPatternGray], the codec-free implementation.
+func LocalBinaryPatternGray(g *image.Gray, radius int) (*image.Gray, error) {
+	return ops.LocalBinaryPatternGray(g, radius)
+}
+
+// LocalBinaryPatternHistogram forwards to [ops.LocalBinaryPatternHistogram], the codec-free implementation.
+func LocalBinaryPatternHistogram(lbp *image.Gray) [10]int {
+	return ops.LocalBinaryPatternHistogram(lbp)
 }
 
 // Median forwards to [ops.Median], the codec-free implementation.

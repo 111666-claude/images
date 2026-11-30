@@ -160,6 +160,20 @@ func TestForwardersAreIdentity(t *testing.T) {
 	check("Invert", []any{Invert(fwdImage())}, []any{ops.Invert(fwdImage())})
 	check("InvertRaster", []any{InvertRaster(ops.AsRaster(fwdImage()))}, []any{ops.InvertRaster(ops.AsRaster(fwdImage()))})
 	check("Laplacian", []any{Laplacian(fwdImage())}, []any{ops.Laplacian(fwdImage())})
+	{
+		a, aerr := LocalBinaryPattern(fwdImage(), 1)
+		b, berr := ops.LocalBinaryPattern(fwdImage(), 1)
+		check("LocalBinaryPattern", []any{a, aerr}, []any{b, berr})
+	}
+	{
+		a, aerr := LocalBinaryPatternGray(fwdGray(), 1)
+		b, berr := ops.LocalBinaryPatternGray(fwdGray(), 1)
+		check("LocalBinaryPatternGray", []any{a, aerr}, []any{b, berr})
+	}
+	{
+		p, _ := LocalBinaryPattern(fwdImage(), 1)
+		check("LocalBinaryPatternHistogram", []any{LocalBinaryPatternHistogram(p)}, []any{ops.LocalBinaryPatternHistogram(p)})
+	}
 	check("LaplacianRaster", []any{LaplacianRaster(ops.AsRaster(fwdImage()))}, []any{ops.LaplacianRaster(ops.AsRaster(fwdImage()))})
 	{
 		a0, a1 := Median(fwdImage(), 1)

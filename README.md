@@ -152,6 +152,22 @@ Edges:
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
 
+Texture:
+
+- `images.LocalBinaryPattern(img, radius)` — rotation-invariant uniform
+  local binary patterns on the square ring of `radius` pixels (the 3x3
+  neighbourhood at 1), one of ten classes per pixel in an `*image.Gray`.
+  Reports `images.ErrLocalBinaryPattern` for a nil image or a radius below 1.
+  The codes are scikit-image's `method="uniform"` encoding at P = 8; the
+  samples are whole pixels on a square ring rather than a bilinear circle, so a
+  checkerboard is texture (class 9), not a flat field. Samples outside the image
+  clamp to the edge, so a constant region stays class 8 out to its border.
+- `images.LocalBinaryPatternGray(g, radius)` — the same map read in place from
+  an `*image.Gray`, one byte per pixel, no RGBA copy
+- `images.LocalBinaryPatternHistogram(lbp)` — the ten-bin class histogram of a
+  pattern map, the comparable signature of a region's texture where an edge map
+  cannot distinguish a wall from a lawn from flat paint.
+
 Morphology (grayscale square element, also binary on 0/255 images):
 
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max
