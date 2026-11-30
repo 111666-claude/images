@@ -42,6 +42,15 @@
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
 // these reduce to ordinary binary morphology.
 //
+// Feature matching is served by binary descriptors in the BRIEF style:
+// BinaryDescriptor (and the batch BinaryDescriptors) turn a Keypoint into a
+// fixed-length, reproducible bit vector by comparing the luminance of a fixed
+// sampling pattern of offset pairs, rotated by the keypoint's Angle; the pattern
+// is fixed by DescriptorConfig and enumerated by DescriptorPattern, and
+// HammingDistance counts the differing bits of two such descriptors. Samples
+// falling outside the image are an explicit error and the source image is never
+// modified.
+//
 // docs/perf.md reports honest go-images-vs-scikit-image/SciPy benchmarks and
 // correctness checks for the hot operations.
 package images

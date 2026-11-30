@@ -117,6 +117,15 @@ Edges:
 - `images.Laplacian(img)` — discrete Laplacian (matches `skimage.filters.laplace`, ksize 3)
 - `images.Canny(img, sigma, low, high)` — binary Canny edge map (Gaussian → Sobel → bilinear NMS → hysteresis)
 
+Features (binary descriptors for keypoint matching):
+
+- `images.BinaryDescriptor(img, images.Keypoint{X, Y, Angle}, cfg)` — a reproducible BRIEF-style bit vector for the patch around a keypoint, sampled from a fixed pattern of offset pairs and rotated by `Angle`
+- `images.BinaryDescriptors(img, kps, cfg)` — the same for many keypoints, sharing one pattern and one image conversion
+- `images.DescriptorPattern(cfg)` — the sampling pairs, so the bits can be explained or reproduced independently
+- `images.HammingDistance(a, b)` — the number of differing bits between two descriptors (the matching distance)
+- `images.DescriptorConfig{Bits, PatchRadius, Seed}` / `images.DefaultDescriptorConfig()` — 256 bits (32 bytes) over a 31×31 patch by default. Bit *i* is set when the luminance at pair *i*'s `A` is strictly greater than at `B`; bits are packed LSB-first, so the same configuration always yields the same length, bit order and bytes. `Bits` is a multiple of 8 and raising it keeps the earlier bits as a prefix. Luminance is Rec. 601 weighted by `alpha/255`, so fully transparent pixels read as zero and the source image is never modified.
+- Sample coordinates are rounded to the nearest pixel. A sample (or the keypoint) outside the image is an explicit `ErrSampleOutOfBounds` — never a partially clamped descriptor; `PatchRadius` must be small enough that every rotated sample fits.
+
 Morphology (grayscale square element, also binary on 0/255 images):
 
 - `images.Erode(img, r)` / `images.Dilate(img, r)` — local min / max

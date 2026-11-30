@@ -122,6 +122,21 @@ shape that maps onto vector registers.
 - Connected components, labelling, region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 
+### Phase 2.5 — features
+
+- **Binary descriptors (DONE)** — `BinaryDescriptor`/`BinaryDescriptors` build a
+  reproducible BRIEF-style descriptor for a `Keypoint`: a fixed pattern of
+  offset-pair luminance comparisons (`DescriptorPattern`, SplitMix64-seeded and
+  therefore pinned across Go releases and architectures), rotated by the
+  keypoint's angle, packed LSB-first and compared with `HammingDistance`. The
+  pattern depends only on `DescriptorConfig{Bits, PatchRadius, Seed}`, so bit
+  length, bit order and bytes are stable and a wider descriptor extends a
+  narrower one. Luminance is Rec. 601 weighted by alpha/255, so transparent
+  pixels read as zero; out-of-bounds samples are an explicit error and the
+  source is never modified. Validated by hand-computed bits, exact
+  quarter-turn rotation with zero Hamming distance, border and transparent
+  cases.
+
 ### Performance
 
 `docs/perf.md` tracks honest go-images-vs-scikit-image/SciPy benchmarks on the
