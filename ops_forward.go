@@ -29,6 +29,9 @@ type Interp = ops.Interp
 // Kernel is [ops.Kernel].
 type Kernel = ops.Kernel
 
+// NodeKind is [ops.NodeKind].
+type NodeKind = ops.NodeKind
+
 // ResizeMode is [ops.ResizeMode].
 type ResizeMode = ops.ResizeMode
 
@@ -37,6 +40,18 @@ type SkewCriterion = ops.SkewCriterion
 
 // SkewOptions is [ops.SkewOptions].
 type SkewOptions = ops.SkewOptions
+
+// TopologyEdge is [ops.TopologyEdge].
+type TopologyEdge = ops.TopologyEdge
+
+// TopologyGraph is [ops.TopologyGraph].
+type TopologyGraph = ops.TopologyGraph
+
+// TopologyNode is [ops.TopologyNode].
+type TopologyNode = ops.TopologyNode
+
+// TopologyOptions is [ops.TopologyOptions].
+type TopologyOptions = ops.TopologyOptions
 
 // The constants of [ops], under their names here.
 const (
@@ -51,11 +66,21 @@ const (
 	DefaultComponentMaxPixels     = ops.DefaultComponentMaxPixels
 	DefaultComponentMaxRuns       = ops.DefaultComponentMaxRuns
 
+	DefaultTopologyMaxEdges  = ops.DefaultTopologyMaxEdges
+	DefaultTopologyMaxNodes  = ops.DefaultTopologyMaxNodes
+	DefaultTopologyMaxPixels = ops.DefaultTopologyMaxPixels
+
 	InterpBilinear  = ops.InterpBilinear
 	InterpNearest   = ops.InterpNearest
 	Lanczos         = ops.Lanczos
 	NearestNeighbor = ops.NearestNeighbor
-	Variance        = ops.Variance
+
+	NodeEndpoint = ops.NodeEndpoint
+	NodeIsolated = ops.NodeIsolated
+	NodeJunction = ops.NodeJunction
+	NodeLoop     = ops.NodeLoop
+
+	Variance = ops.Variance
 )
 
 // The errors of [ops], under their names here.
@@ -66,7 +91,14 @@ var (
 	ErrSkewBlank        = ops.ErrSkewBlank
 	ErrSkewEmpty        = ops.ErrSkewEmpty
 	ErrSkewOptions      = ops.ErrSkewOptions
+	ErrTopologyLimit    = ops.ErrTopologyLimit
+	ErrTopologyOptions  = ops.ErrTopologyOptions
 )
+
+// CenterlineGraph forwards to [ops.CenterlineGraph], the codec-free implementation.
+func CenterlineGraph(mask *image.Gray, opt TopologyOptions) (*TopologyGraph, error) {
+	return ops.CenterlineGraph(mask, opt)
+}
 
 // ConnectedComponents forwards to [ops.ConnectedComponents], the codec-free implementation.
 func ConnectedComponents(mask *image.Gray, opt ComponentOptions) ([]Component, error) {

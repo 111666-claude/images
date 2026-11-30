@@ -119,7 +119,14 @@ shape that maps onto vector registers.
 - **Grayscale morphology (DONE)** — `Erode`/`Dilate` (separable per-channel
   local min/max over a square element, matching `scipy.ndimage.grey_erosion`/
   `grey_dilation` bit-for-bit) and the derived `Open`/`Close`. Binary on 0/255.
-- Connected components, labelling, region properties.
+- **Labelling (DONE)** — `ConnectedComponents`: run-based union-find over a
+  binary `*image.Gray`, returning bounds and area per component, bounded on
+  pixels, runs and components.
+- **Centreline topology (DONE)** — `CenterlineGraph`: a one-pixel-wide binary
+  centreline read as a four-neighbour graph of endpoints, junctions and the
+  pixel paths between them, with stable node and edge numbering, closed rings
+  kept as one closed edge, and the same untrusted-input bounds.
+- Region properties.
 - Histograms (`kernels.Histogram` exists) and histogram equalisation.
 
 ### Performance

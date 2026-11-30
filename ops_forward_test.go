@@ -235,5 +235,19 @@ func TestForwardersAreIdentity(t *testing.T) {
 		b0, b1 := ops.UnsharpMaskRaster(ops.AsRaster(fwdImage()), 1, 1)
 		check("UnsharpMaskRaster", []any{a0, a1}, []any{b0, b1})
 	}
-	check("Warp", []any{Warp(fwdImage(), Rotation(0.5), 1, 1, Interp(1), BorderMode(1), 1)}, []any{ops.Warp(fwdImage(), Rotation(0.5), 1, 1, Interp(1), BorderMode(1), 1)})
+	check("Warp", []any{Warp(fwdImage(), Rotation(0.5), 1, 1, Interp(1), BorderMode(1), 1)}, []any{ops.Warp(fwdImage(), Rotation(0.5), 1, 1, ops.Interp(1), ops.BorderMode(1), 1)})
+	{
+		// A mask with an endpoint, a junction and a closed ring, so the
+		// forwarder is compared on a graph that is not trivially empty.
+		m := image.NewGray(image.Rect(0, 0, 5, 5))
+		for _, p := range []image.Point{{1, 1}, {2, 1}, {3, 1}, {2, 2}, {2, 3}} {
+			m.SetGray(p.X, p.Y, color.Gray{Y: 255})
+		}
+		for x := 0; x < 3; x++ {
+			m.SetGray(x, 4, color.Gray{Y: 255})
+		}
+		a, aerr := CenterlineGraph(m, TopologyOptions{})
+		b, berr := ops.CenterlineGraph(m, ops.TopologyOptions{})
+		check("CenterlineGraph", []any{a, aerr}, []any{b, berr})
+	}
 }

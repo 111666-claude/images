@@ -216,6 +216,17 @@ Geometry:
   plain flood fill on random masks and by a fuzz target. The input is untrusted:
   `MaxPixels`, `MaxRuns` (a checkerboard is the worst case) and `MaxComponents`
   are refused before the memory is allocated, with `images.ErrComponentLimit`.
+- `images.CenterlineGraph(mask, opt)` — read a one-pixel-wide binary centreline
+  (the output of a thinning pass) as a four-neighbour topology graph: stable
+  `Nodes` (endpoints, junctions, isolated pixels and ring anchors) and `Edges`
+  whose `Pixels` run from one node to the next in order. Every four-neighbour
+  adjacency of the foreground belongs to exactly one edge, and a closed ring
+  with no endpoint or junction is kept as one closed edge at a `NodeLoop`
+  anchor, never lost. Node IDs follow reading order and edge IDs follow their
+  start node and first compass step, so the same mask always gives the same
+  graph. Four-connectivity is deliberate: a diagonal step is a break, not a
+  path. The input is untrusted: `MaxPixels`, `MaxNodes` and `MaxEdges` are
+  refused with `images.ErrTopologyLimit` before the result is built.
 - `images.Warp(img, inv, outW, outH, interp, mode, cval)` — general affine
   resampling, matching `skimage.transform.warp` (`clip=False`). `inv` is an
   `images.Affine` mapping output `(col,row)` to input `(col,row)` — the inverse

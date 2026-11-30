@@ -40,7 +40,11 @@
 // Phase 2 adds grayscale morphology over a square structuring element: Erode
 // and Dilate (per-channel local min/max, matching scipy.ndimage.grey_erosion
 // and grey_dilation) and the derived Open and Close. On binary 0/255 images
-// these reduce to ordinary binary morphology.
+// these reduce to ordinary binary morphology. It also adds ConnectedComponents
+// (run-based union-find labelling of a binary mask, bounded on pixels, runs and
+// components) and CenterlineGraph, which reads a thinned centreline as a
+// four-neighbour topology graph of endpoints, junctions and the pixel paths
+// between them, so a map editor gets editable segments back from a road mask.
 //
 // The operations are implemented in the codec-free subpackage
 // github.com/go-images/images/ops and forwarded here under the same names.
